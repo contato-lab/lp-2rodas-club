@@ -441,12 +441,22 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
 .galeria__head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(20px,5vw,80px);align-items:end}
 .galeria__head .h2{font-size:clamp(32px,4.3vw,64px)}
 .galeria__head .lead{margin-top:0}
-.galeria{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:clamp(28px,4vw,48px)}
-.galeria figure{position:relative;margin:0;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:1px solid var(--line-2);background:#111}
+.galeria{display:flex;gap:14px;margin-top:clamp(28px,4vw,48px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
+.galeria::-webkit-scrollbar{display:none}
+.galeria:focus-visible{outline:2px solid var(--acc-hi);outline-offset:4px;border-radius:18px}
+.galeria figure{position:relative;margin:0;flex:0 0 calc((100% - 42px) / 4);scroll-snap-align:start;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:1px solid var(--line-2);background:#111}
 .galeria img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
 .galeria figure:hover img{transform:scale(1.04)}
 .galeria figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));font-size:10.5px;color:#fff}
 .galeria__dica{display:none;margin-top:12px;font-size:10px;color:var(--dim)}
+.carrossel__ctrl{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:18px}
+.carrossel__cont{margin-right:auto;font-size:11px;color:var(--dim)}
+.carrossel__cont b{color:var(--text)}
+.carrossel__btn{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;transition:border-color .25s,color .25s,background .25s}
+.carrossel__btn:hover{border-color:var(--acc);color:var(--acc-hi)}
+.carrossel__btn:focus-visible{outline:2px solid var(--acc-hi);outline-offset:3px}
+.carrossel__btn svg{width:18px;height:18px}
+.carrossel__btn--prev svg{transform:rotate(180deg)}
 .sobre{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(30px,6vw,90px);align-items:end}
 .sobre .h2{font-size:clamp(32px,4.3vw,64px);max-width:17ch}
 .sobre .lead + .lead{margin-top:14px}
@@ -477,9 +487,8 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
 
 @media (max-width:1020px){
   .galeria__head{grid-template-columns:1fr}
-  .galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-left:calc(-1 * var(--pad));margin-right:calc(-1 * var(--pad));padding:0 var(--pad) 4px;scroll-padding-left:var(--pad);scrollbar-width:none}
-  .galeria::-webkit-scrollbar{display:none}
-  .galeria figure{flex:0 0 40%;scroll-snap-align:start}
+  .galeria{gap:12px;margin-left:calc(-1 * var(--pad));margin-right:calc(-1 * var(--pad));padding:0 var(--pad) 4px;scroll-padding-left:var(--pad)}
+  .galeria figure{flex-basis:40%}
   .galeria__dica{display:block}
   .sobre,.contato{grid-template-columns:1fr}
   .sobre{align-items:start}
@@ -782,15 +791,29 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
       </div>
       <p class="lead" data-reveal>Imagens do 2Rodas Club no MotoGP™ Grande Prêmio do Brasil de 2026, em Goiânia.</p>
     </div>
-    <div class="galeria" role="list">
-      <figure role="listitem" data-reveal><img src="img/2026/vista-reta.jpg" alt="Público do 2Rodas Club assistindo às motos na reta principal, a partir do camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Vista da reta principal</figcaption></figure>
-      <figure role="listitem" data-reveal><img src="img/2026/painel-2rodas.jpg" alt="Painel do 2Rodas Club na entrada do camarote, com as marcas Duas Rodas, Mobil, Alpinestars e Suhai" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">O camarote em 2026</figcaption></figure>
-      <figure role="listitem" data-reveal><img src="img/2026/bar.jpg" alt="Bartender preparando drinks no bar do camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Open bar</figcaption></figure>
-      <figure role="listitem" data-reveal><img src="img/2026/buffet.jpg" alt="Mesa de buffet com doces e salgados no camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Open food</figcaption></figure>
-      <figure role="listitem" data-reveal><img src="img/2026/telao.jpg" alt="Telão do camarote mostrando a transmissão da corrida" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Telões com a transmissão</figcaption></figure>
-      <figure role="listitem" data-reveal><img src="img/2026/dj-2.jpg" alt="DJ tocando no camarote, com o painel de tempos da pista ao fundo" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">DJs nos intervalos</figcaption></figure>
-      <figure role="listitem" data-reveal><img src="img/2026/publico.jpg" alt="Convidada comemorando no camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Clima de festa</figcaption></figure>
-      <figure role="listitem" data-reveal><img src="img/2026/brinde.jpg" alt="Taça sendo servida no camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Brinde no camarote</figcaption></figure>
+    <div class="carrossel" data-carrossel>
+    <div class="galeria" role="list" tabindex="0" aria-label="Fotos da edição 2026">
+      <figure role="listitem"><img src="img/2026/v2/vista-curva.jpg" alt="Convidados do 2Rodas Club filmando as motos na curva, vistos de dentro do camarote" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Vista da pista</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/vista-reta.jpg" alt="Público do 2Rodas Club assistindo às motos na reta principal, a partir do camarote" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Vista da reta principal</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/painel-luz.jpg" alt="Painel iluminado do 2Rodas Club" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">O camarote em 2026</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/salao.jpg" alt="Convidada no salão do camarote, com piso quadriculado e mesas ao fundo" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">O espaço por dentro</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/opcao-bar.jpg" alt="Convidada com drink na mão em frente ao bar do camarote" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Open bar</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/opcao-churrasco.jpg" alt="Carnes e abacaxi assando na brasa no camarote" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Churrasco na brasa</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/opcao-buffet.jpg" alt="Convidada se servindo no buffet do camarote" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Open food</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/opcao-brinde.jpg" alt="Duas pessoas brindando sobre o balde de espumantes, com a pista ao fundo" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Brinde com vista para a pista</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/telao.jpg" alt="Telão do camarote mostrando a transmissão da corrida" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Telões com a transmissão</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/djs-juntos.jpg" alt="Dupla de DJs tocando no camarote, com o painel de tempos ao fundo" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">DJs nos intervalos</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/dj-telemetria.jpg" alt="DJ tocando ao lado do painel de tempos da pista" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">DJ no camarote</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/publico.jpg" alt="Convidada comemorando no camarote" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Clima de festa</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/festa-shot-2.jpg" alt="Convidada brindando com um shot no camarote" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Convidados curtindo</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/vista-motos.jpg" alt="Convidados assistindo ao pelotão de motos na curva" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Motos na pista</figcaption></figure>
+      <figure role="listitem"><img src="img/2026/v2/diogo-microfone.jpg" alt="Diogo Moreira falando ao microfone" width="720" height="900" loading="lazy" decoding="async"><figcaption class="mono">Diogo Moreira em 2026</figcaption></figure>
+    </div>
+    <div class="carrossel__ctrl">
+      <span class="mono carrossel__cont" aria-hidden="true"><b>01</b> / 15</span>
+      <button class="carrossel__btn carrossel__btn--prev" type="button" data-dir="-1" aria-label="Foto anterior"><svg aria-hidden="true"><use href="#ico-arrow"/></svg></button>
+      <button class="carrossel__btn" type="button" data-dir="1" aria-label="Próxima foto"><svg aria-hidden="true"><use href="#ico-arrow"/></svg></button>
+    </div>
     </div>
     <p class="mono galeria__dica" aria-hidden="true">Arraste para ver mais</p>
   </div>
@@ -1716,6 +1739,38 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
   scrollFx(); pointerFx();
   boot().then(() => { heroIntro(); ScrollTrigger.refresh(); });
   addEventListener('load', () => ScrollTrigger.refresh());
+})();
+</script>
+<script>
+/* carrossel da edição 2026: setas, contador e avanço automático que pausa quando a pessoa mexe */
+(function () {
+  var box = document.querySelector('[data-carrossel]'); if (!box) return;
+  var trilho = box.querySelector('.galeria'), itens = trilho.children, cont = box.querySelector('.carrossel__cont b');
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var passo = function () { return itens.length > 1 ? itens[1].offsetLeft - itens[0].offsetLeft : trilho.clientWidth; };
+  var maximo = function () { return trilho.scrollWidth - trilho.clientWidth; };
+  var atual = function () { return Math.round(trilho.scrollLeft / passo()); };
+  var vai = function (x) { trilho.scrollTo({ left: x, behavior: RM ? 'auto' : 'smooth' }); };
+  var anda = function (d) {
+    if (d > 0 && trilho.scrollLeft >= maximo() - 4) return vai(0);
+    if (d < 0 && trilho.scrollLeft <= 4) return vai(maximo());
+    vai(Math.min(maximo(), Math.max(0, (atual() + d) * passo())));
+  };
+  var pausadoAte = 0, pausa = function () { pausadoAte = Date.now() + 8000; };
+  Array.prototype.forEach.call(box.querySelectorAll('[data-dir]'), function (b) {
+    b.addEventListener('click', function () { anda(+b.getAttribute('data-dir')); pausa(); });
+  });
+  ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(function (e) { trilho.addEventListener(e, pausa, { passive: true }); });
+  trilho.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { anda(1); pausa(); } if (e.key === 'ArrowLeft') { anda(-1); pausa(); } });
+  box.addEventListener('mouseenter', function () { pausadoAte = Infinity; });
+  box.addEventListener('mouseleave', function () { pausadoAte = Date.now() + 1500; });
+  trilho.addEventListener('scroll', function () {
+    var n = trilho.scrollLeft >= maximo() - 4 ? itens.length : atual() + 1;
+    cont.textContent = String(Math.min(itens.length, n)).padStart(2, '0');
+  }, { passive: true });
+  var visivel = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visivel = es[0].isIntersecting; }, { threshold: 0.3 }).observe(trilho);
+  if (!RM) setInterval(function () { if (visivel && !document.hidden && Date.now() > pausadoAte) anda(1); }, 3500);
 })();
 </script>
 </body>
