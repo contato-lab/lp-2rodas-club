@@ -436,7 +436,17 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
   .tk__d{min-height:3em}
   .inc{gap:3px}
 }
-/* ── confiança: WhatsApp fixo, quem realiza, contato, dados da empresa ── */
+/* ── confiança: edição 2026, quem realiza, contato, dados da empresa ── */
+.galeria-sec{padding-top:0}
+.galeria__head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(20px,5vw,80px);align-items:end}
+.galeria__head .h2{font-size:clamp(32px,4.3vw,64px)}
+.galeria__head .lead{margin-top:0}
+.galeria{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:clamp(28px,4vw,48px)}
+.galeria figure{position:relative;margin:0;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:1px solid var(--line-2);background:#111}
+.galeria img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.galeria figure:hover img{transform:scale(1.04)}
+.galeria figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82));font-size:10.5px;color:#fff}
+.galeria__dica{display:none;margin-top:12px;font-size:10px;color:var(--dim)}
 .sobre{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(30px,6vw,90px);align-items:end}
 .sobre .h2{font-size:clamp(32px,4.3vw,64px);max-width:17ch}
 .sobre .lead + .lead{margin-top:14px}
@@ -466,6 +476,11 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
 .faq__item p a,.lead a{color:var(--acc-hi);text-decoration:underline;text-underline-offset:3px}
 
 @media (max-width:1020px){
+  .galeria__head{grid-template-columns:1fr}
+  .galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-left:calc(-1 * var(--pad));margin-right:calc(-1 * var(--pad));padding:0 var(--pad) 4px;scroll-padding-left:var(--pad);scrollbar-width:none}
+  .galeria::-webkit-scrollbar{display:none}
+  .galeria figure{flex:0 0 40%;scroll-snap-align:start}
+  .galeria__dica{display:block}
   .sobre,.contato{grid-template-columns:1fr}
   .sobre{align-items:start}
   .tk__faixa{--fs:clamp(32px,12vw,60px)}
@@ -509,6 +524,7 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
   .buybar.is-on ~ .setas{bottom:calc(84px + env(safe-area-inset-bottom))}
   .buybar .btn{flex:none;width:auto;min-height:46px;padding:0 16px;font-size:12px;white-space:nowrap}
   .faq__item p{padding-right:0}
+  .galeria figure{flex-basis:72%}
   .sobre__fatos{grid-template-columns:1fr}
   .sobre__fatos div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 0}
   .sobre__fatos div + div{border-left:0;padding-left:0;border-top:1px solid var(--line-2)}
@@ -753,6 +769,30 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
       </div>
       <div class="monitor__bar mono"><span>Em vermelho: 2Rodas Club</span><span>Telemetria simulada</span></div>
     </div>
+  </div>
+</section>
+
+<!-- ═══════════ EDIÇÃO 2026 ═══════════ -->
+<section class="section galeria-sec" id="edicao-2026" data-flow="0.3" aria-labelledby="t-2026">
+  <div class="container">
+    <div class="galeria__head" data-calm="0.12">
+      <div>
+        <p class="mono section__label">Edição 2026</p>
+        <h2 class="h2" id="t-2026" data-split>Como foi <strong class="acc">em 2026.</strong></h2>
+      </div>
+      <p class="lead" data-reveal>Imagens do 2Rodas Club no MotoGP™ Grande Prêmio do Brasil de 2026, em Goiânia.</p>
+    </div>
+    <div class="galeria" role="list">
+      <figure role="listitem" data-reveal><img src="img/2026/vista-reta.jpg" alt="Público do 2Rodas Club assistindo às motos na reta principal, a partir do camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Vista da reta principal</figcaption></figure>
+      <figure role="listitem" data-reveal><img src="img/2026/painel-2rodas.jpg" alt="Painel do 2Rodas Club na entrada do camarote, com as marcas Duas Rodas, Mobil, Alpinestars e Suhai" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">O camarote em 2026</figcaption></figure>
+      <figure role="listitem" data-reveal><img src="img/2026/bar.jpg" alt="Bartender preparando drinks no bar do camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Open bar</figcaption></figure>
+      <figure role="listitem" data-reveal><img src="img/2026/buffet.jpg" alt="Mesa de buffet com doces e salgados no camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Open food</figcaption></figure>
+      <figure role="listitem" data-reveal><img src="img/2026/telao.jpg" alt="Telão do camarote mostrando a transmissão da corrida" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Telões com a transmissão</figcaption></figure>
+      <figure role="listitem" data-reveal><img src="img/2026/dj-2.jpg" alt="DJ tocando no camarote, com o painel de tempos da pista ao fundo" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">DJs nos intervalos</figcaption></figure>
+      <figure role="listitem" data-reveal><img src="img/2026/publico.jpg" alt="Convidada comemorando no camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Clima de festa</figcaption></figure>
+      <figure role="listitem" data-reveal><img src="img/2026/brinde.jpg" alt="Taça sendo servida no camarote" width="720" height="1280" loading="lazy" decoding="async"><figcaption class="mono">Brinde no camarote</figcaption></figure>
+    </div>
+    <p class="mono galeria__dica" aria-hidden="true">Arraste para ver mais</p>
   </div>
 </section>
 
