@@ -351,7 +351,8 @@ html,body{overflow-x:hidden;max-width:100%}
       itens: itens.map(function (g) { return { id: g.id, qtd: carrinho[g.id] }; }), nome: $('nome').value.trim(), sobrenome: $('sobrenome').value.trim(), email: $('email').value.trim(),
       telefone: $('telefone').value, cpf: $('cpf').value, nascimento: $('nascimento').value,
       genero: (document.querySelector('[name=genero]:checked') || {}).value || '', aceite: true,
-      cookies: (window.rcCookies && window.rcCookies.escolha()) || '', site: document.querySelector('[name=site]').value
+      cookies: (window.rcCookies && window.rcCookies.escolha()) || '', site: document.querySelector('[name=site]').value,
+      origem: (window.rcOrigem && window.rcOrigem()) || {}
     };
     if (!/^https?:|^\.teste\//.test(API)) { aviso('Página de teste: o servidor ainda não foi ligado.'); return; }
     enviando = true; $('ir').setAttribute('aria-busy', 'true'); $('ir').textContent = 'Abrindo o pagamento';

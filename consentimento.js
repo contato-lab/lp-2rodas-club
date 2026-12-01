@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var CONFIG = {
-    pixelMeta: '',      // ex.: '1234567890' (deixe vazio enquanto a página não for divulgada)
+    pixelMeta: '584624378945680', // pixel do 2Rodas Club (o mesmo da API de conversões)
     googleAds: '',      // ex.: 'AW-1234567890'
     googleAdsCompra: '', // rótulo da conversão de compra, ex.: 'AW-1234567890/AbCdEfGh'
     validadeDias: 180,
@@ -104,7 +104,31 @@
     } catch (x) {}
   }
 
+  /* Origem do clique no anúncio: guardada só neste navegador (90 dias, validade do clique no Google) e enviada com o pedido.
+     O servidor usa para avisar Google Ads e Meta da venda, sem depender de cookie de terceiros. */
+  var CHAVE_ORIGEM = 'rc_origem_v1';
+  try {
+    var q = new URLSearchParams(location.search), nova = {};
+    ['gclid', 'gbraid', 'wbraid', 'fbclid', 'utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) { var v = q.get(k); if (v) nova[k] = v.slice(0, 300); });
+    if (Object.keys(nova).length) {
+      var velha = JSON.parse(localStorage.getItem(CHAVE_ORIGEM) || '{}') || {};
+      if (nova.fbclid && nova.fbclid !== velha.fbclid) nova.fbc = 'fb.1.' + Date.now() + '.' + nova.fbclid;
+      Object.keys(nova).forEach(function (k) { velha[k] = nova[k]; });
+      velha.quando = Date.now();
+      localStorage.setItem(CHAVE_ORIGEM, JSON.stringify(velha));
+    }
+  } catch (x) {}
+  function origem() {
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(CHAVE_ORIGEM) || '{}') || {}; if (o.quando && Date.now() - o.quando > 90 * 864e5) o = {}; } catch (x) { o = {}; }
+    var m = document.cookie.match(/(?:^|; )_fbp=([^;]+)/); if (m) o.fbp = decodeURIComponent(m[1]);
+    m = document.cookie.match(/(?:^|; )_fbc=([^;]+)/); if (m && !o.fbc) o.fbc = decodeURIComponent(m[1]);
+    delete o.quando; delete o.fbclid;
+    return o;
+  }
+
   window.rcCookies = { abrir: mostrar, escolha: ler };
+  window.rcOrigem = origem;
   window.rcEvento = evento;
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-cookies]'); if (!a) return;
