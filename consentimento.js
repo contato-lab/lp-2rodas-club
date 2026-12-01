@@ -8,6 +8,7 @@
   var CONFIG = {
     pixelMeta: '',      // ex.: '1234567890' (deixe vazio enquanto a página não for divulgada)
     googleAds: '',      // ex.: 'AW-1234567890'
+    googleAdsCompra: '', // rótulo da conversão de compra, ex.: 'AW-1234567890/AbCdEfGh'
     validadeDias: 180,
     chave: 'rc_consentimento_v1'
   };
@@ -42,6 +43,8 @@
       !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
       window.fbq('consent', 'grant'); window.fbq('init', CONFIG.pixelMeta); window.fbq('track', 'PageView');
     }
+    var p = location.pathname;
+    if (p === '/' || /\/(index|checkout-proprio)\.html$/.test(p) || /\/lp-2rodas-club\/?$/.test(p)) evento('ViewContent', { content_name: '2Rodas Club', currency: 'BRL' });
     document.dispatchEvent(new CustomEvent('rc:consentimento', { detail: 'aceito' }));
   }
 
@@ -88,7 +91,21 @@
     box.classList.remove('on'); setTimeout(function () { box.hidden = true; }, 300);
   }
 
+  /* Eventos de medição: só saem se a pessoa aceitou os cookies. A compra também vai pelo servidor (API de conversões). */
+  function evento(nome, dados, idEvento) {
+    if (!carregou) return;
+    dados = dados || {};
+    try { if (CONFIG.pixelMeta && window.fbq) window.fbq('track', nome, dados, idEvento ? { eventID: idEvento } : undefined); } catch (x) {}
+    try {
+      if (!CONFIG.googleAds) return;
+      var g = { ViewContent: 'view_item', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase' }[nome];
+      if (g) window.gtag('event', g, { value: dados.value, currency: dados.currency || 'BRL', transaction_id: idEvento });
+      if (nome === 'Purchase' && CONFIG.googleAdsCompra) window.gtag('event', 'conversion', { send_to: CONFIG.googleAdsCompra, value: dados.value, currency: 'BRL', transaction_id: idEvento });
+    } catch (x) {}
+  }
+
   window.rcCookies = { abrir: mostrar, escolha: ler };
+  window.rcEvento = evento;
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-cookies]'); if (!a) return;
     e.preventDefault(); mostrar();

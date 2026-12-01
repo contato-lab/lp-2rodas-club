@@ -117,7 +117,9 @@ html,body{overflow-x:hidden;max-width:100%}
           $('pNome').textContent = j.nome; $('c2').textContent = j.codigo;
           $('pIng').textContent = j.ingresso; $('pCred').textContent = j.credenciais;
           $('pEmail').textContent = 'Enviamos a confirmação para ' + j.email + '. Se não aparecer, olhe também o spam.';
-          mostra('pago'); return;
+          mostra('pago');
+          if (window.rcEvento) rcEvento('Purchase', { value: Number(j.valor) || 0, currency: 'BRL' }, j.codigo);
+          return;
         }
         if (j.situacao === 'expirado' && Date.now() - inicio > 20000) { mostra('expirado'); return; }
         if (!outraAba && Date.now() - inicio > 90000) $('tEsp').textContent = 'Pagamento por Pix pode levar alguns minutos. Você pode fechar esta página: o e-mail com o ingresso chega assim que o pagamento for confirmado.';

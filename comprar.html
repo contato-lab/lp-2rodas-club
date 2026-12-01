@@ -241,11 +241,28 @@ html,body{overflow-x:hidden;max-width:100%}
     var b = e.target.closest('button[data-id]'); if (!b || b.disabled) return;
     var g = INGRESSOS.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
     carrinho[g.id] = Math.max(0, Math.min(limite(g), (carrinho[g.id] || 0) + (+b.getAttribute('data-d'))));
+    if (+b.getAttribute('data-d') > 0 && window.rcEvento) rcEvento('AddToCart', { value: g.preco, currency: 'BRL', content_ids: [g.id], content_name: g.nome });
     var foco = g.id + ':' + b.getAttribute('data-d');
     desenhar(); resumo(); aviso('');
     var nb = $('ings').querySelector('button[data-id="' + g.id + '"][data-d="' + b.getAttribute('data-d') + '"]');
     if (nb && !nb.disabled) nb.focus(); else { var o = $('ings').querySelector('button[data-id="' + g.id + '"]:not([disabled])'); if (o) o.focus(); }
   });
+
+  // link do e-mail de recuperação: reabre a compra com os dados e os ingressos (o CPF a pessoa digita de novo)
+  var retomar = (qs.get('retomar') || '').toUpperCase(), tRet = qs.get('t') || '';
+  if (/^2R-[A-Z0-9]{6}$/.test(retomar) && tRet) {
+    fetch(API + '?acao=retomar&cod=' + encodeURIComponent(retomar) + '&t=' + encodeURIComponent(tRet)).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) return;
+      ['nome', 'sobrenome', 'email', 'telefone', 'nascimento'].forEach(function (k) { if (j[k] && !$(k).value) $(k).value = j[k]; });
+      if (j.itens && j.itens.length) {
+        carrinho = {};
+        j.itens.forEach(function (it) { if (INGRESSOS.some(function (g) { return g.id === it.id; })) carrinho[it.id] = Math.max(1, +it.qtd || 1); });
+        desenhar(); resumo();
+      }
+      aviso('Seus dados já estão preenchidos. Digite o CPF e finalize a compra.');
+      $('cpf').focus();
+    }).catch(function () {});
+  }
 
   // vagas (marca ingresso esgotado); se falhar, segue normal e o servidor confere de novo
   fetch(API + '?acao=vagas').then(function (r) { return r.json(); }).then(function (j) {
@@ -341,7 +358,7 @@ html,body{overflow-x:hidden;max-width:100%}
     // abre a aba do pagamento já no clique (senão o navegador bloqueia); esta aba vira a de confirmação
     var aba = null;
     try { aba = window.open('', '_blank'); if (aba) aba.document.write('<!doctype html><meta charset="utf-8"><title>Abrindo o pagamento</title><body style="margin:0;background:#0b0b0b;color:#f4f2ee;font:16px system-ui,sans-serif;display:grid;place-items:center;height:100vh">Abrindo o pagamento seguro do Pagar.me...</body>'); } catch (x) { aba = null; }
-    try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: total, currency: 'BRL', content_ids: itens.map(function (g) { return g.id; }), num_items: unid }); } catch (x) {}
+    if (window.rcEvento) rcEvento('InitiateCheckout', { value: total, currency: 'BRL', content_ids: itens.map(function (g) { return g.id; }), num_items: unid });
     fetch(API + '?acao=criar', { method: 'POST', body: JSON.stringify(corpo) }) // texto simples: sem pré-voo de CORS
       .then(function (r) { return r.json(); })
       .then(function (j) {
