@@ -296,7 +296,8 @@ h1,h2,p{margin:0}
     var corpo = {
       itens: itens.map(function (g) { return { id: g.id, qtd: carrinho[g.id] }; }), nome: $('nome').value.trim(), sobrenome: $('sobrenome').value.trim(), email: $('email').value.trim(),
       telefone: $('telefone').value, cpf: $('cpf').value, nascimento: $('nascimento').value,
-      genero: (document.querySelector('[name=genero]:checked') || {}).value || '', aceite: true, site: document.querySelector('[name=site]').value
+      genero: (document.querySelector('[name=genero]:checked') || {}).value || '', aceite: true,
+      cookies: (window.rcCookies && window.rcCookies.escolha()) || '', site: document.querySelector('[name=site]').value
     };
     if (!/^https?:|^\.teste\//.test(API)) { aviso('Página de teste: o servidor ainda não foi ligado.'); return; }
     enviando = true; $('ir').setAttribute('aria-busy', 'true'); $('ir').textContent = 'Abrindo o pagamento';

@@ -66,9 +66,9 @@
       var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       box = document.createElement('section');
       box.id = 'rcCookies'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Aviso de cookies');
-      box.innerHTML = '<h2>Cookies</h2>' +
-        '<p>Com a sua permissão, usamos cookies da Meta e do Google para medir as visitas e melhorar os nossos anúncios. ' +
-        'Sem a sua permissão, nada disso é carregado e a compra funciona normalmente. <a href="privacidade.html#cookies">Saiba mais</a>.</p>' +
+      box.innerHTML = '<h2>A sua privacidade é importante para nós.</h2>' +
+        '<p>Usamos cookies para medir as visitas e personalizar anúncios, com parceiros como Meta e Google. ' +
+        'Você pode mudar sua escolha quando quiser em Preferências de cookies. <a href="privacidade.html#cookies">Saiba mais</a>.</p>' +
         '<div class="rc-b"><button type="button" data-rc="recusado">Recusar</button><button type="button" data-rc="aceito">Aceitar</button></div>';
       document.body.appendChild(box);
       box.addEventListener('click', function (e) {
