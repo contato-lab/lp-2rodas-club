@@ -26,6 +26,10 @@ ul{padding-left:20px}
 li{margin:4px 0}
 a{color:var(--acc-hi)}
 .caixa{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+
+/* celular: nada passa da largura da tela (o Safari do iPhone ignora o overflow só no body) */
+html,body{overflow-x:hidden;max-width:100%}
+@supports (overflow:clip){html,body{overflow-x:clip}}
 </style>
 <script src="consentimento.js"></script>
 </head>
