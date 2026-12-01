@@ -55,7 +55,7 @@ dt{color:var(--dim)}dd{margin:0;font-weight:600;text-align:right}
       <h1>Seu lugar está garantido, <span id="pNome"></span></h1>
       <div class="cod"><small>Código do pedido</small><b id="c2"></b></div>
       <dl>
-        <dt>Ingresso</dt><dd id="pIng"></dd>
+        <dt>Ingressos</dt><dd id="pIng"></dd>
         <dt>Credenciais</dt><dd id="pCred"></dd>
         <dt>Datas</dt><dd>02 a 04 de abril de 2027</dd>
         <dt>Local</dt><dd>Autódromo Internacional de Goiânia</dd>
@@ -100,7 +100,7 @@ dt{color:var(--dim)}dd{margin:0;font-weight:600;text-align:right}
         if (!j || !j.ok) { mostra('erro'); return; }
         if (j.situacao === 'pago') {
           $('pNome').textContent = j.nome; $('c2').textContent = j.codigo;
-          $('pIng').textContent = j.qtd + 'x ' + j.ingresso; $('pCred').textContent = j.credenciais;
+          $('pIng').textContent = j.ingresso; $('pCred').textContent = j.credenciais;
           $('pEmail').textContent = 'Enviamos a confirmação para ' + j.email + '. Se não aparecer, olhe também o spam.';
           mostra('pago'); return;
         }
