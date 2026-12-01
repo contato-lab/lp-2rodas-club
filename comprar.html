@@ -193,7 +193,7 @@ h1,h2,p{margin:0}
   var INGRESSOS = [
     { id: '2rodas', nome: 'Camarote 2Rodas Club', preco: 6920, max: 10, sub: 'O camarote da Revista Duas Rodas, próximo da reta principal' },
     { id: 'diogo', nome: 'Camarote Diogo Moreira', preco: 8900, max: 10, sub: 'O camarote oficial do piloto brasileiro' },
-    { id: 'arquibancada', nome: 'Arquibancada Diogo Moreira', preco: 2250, max: 10, sub: 'A arquibancada coberta da torcida do piloto brasileiro' },
+    { id: 'arquibancada', nome: 'Arquibancada Diogo Moreira', preco: 1 /* TESTE: voltar para 2250 */, max: 10, sub: 'A arquibancada coberta da torcida do piloto brasileiro' },
     { id: 'lounge', nome: 'Lounge 2Rodas Club', preco: 195000, max: 1, cred: 30, sub: 'Área exclusiva para 30 pessoas dentro do Camarote 2Rodas Club' }
   ];
   if (qs.get('teste') === '1') INGRESSOS.unshift({ id: 'teste', nome: 'Ingresso de teste', preco: 1, max: 1, sub: 'Só para testar o pagamento real. Não vale para o evento.' });
