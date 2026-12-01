@@ -117,6 +117,7 @@ html,body{overflow-x:hidden;max-width:100%}
     $('fEntrar').hidden = false; $('painel').hidden = true; $('quem').hidden = true; $('lista').innerHTML = ''; $('q').value = '';
     $('mEntrar').textContent = msg || ''; $('pin').value = ''; $('pin').focus();
   }
+  function idAparelho(k) { var v = ''; try { v = localStorage.getItem(k) || ''; } catch (x) {} if (!/^a[a-f0-9]{32}$/.test(v)) { v = 'a'; var b = new Uint8Array(16); crypto.getRandomValues(b); for (var i = 0; i < 16; i++) v += ('0' + b[i].toString(16)).slice(-2); try { localStorage.setItem(k, v); } catch (x) {} } return v; }
   function trata(j) { if (j && j.sair) { sair(j.erro); return null; } return j; }
 
   $('fEntrar').addEventListener('submit', function (e) {
@@ -126,7 +127,7 @@ html,body{overflow-x:hidden;max-width:100%}
     if (!pin) { $('mEntrar').textContent = 'Digite a senha da equipe.'; return; }
     try { localStorage.setItem('pt:nome', nomeP); } catch (x) {}
     $('bEntrar').disabled = true; $('mEntrar').textContent = '';
-    chamar({ op: 'entrar', senha: pin, nome: nomeP }).then(function (j) {
+    chamar({ op: 'entrar', senha: pin, nome: nomeP, ap: idAparelho('pt:ap') }).then(function (j) {
       $('bEntrar').disabled = false;
       if (!j.ok) { $('mEntrar').textContent = j.erro || 'Não foi possível entrar.'; return; }
       sessao = j.sessao; try { sessionStorage.setItem('pt:s', sessao); sessionStorage.setItem('pt:n', j.nome); } catch (x) {}
