@@ -83,7 +83,7 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 60px}
       <div><b id="sEnt">–</b><span>Entregues</span></div>
     </div>
     <label for="q" style="position:absolute;left:-9999px">Buscar</label>
-    <input class="busca" id="q" type="search" placeholder="Código, nome, e-mail ou CPF" autocomplete="off" autocapitalize="characters" enterkeyhint="search">
+    <input class="busca" id="q" type="search" placeholder="Filtrar por código, nome, e-mail ou CPF" autocomplete="off" autocapitalize="characters" enterkeyhint="search">
     <p class="dica">CPF só encontra compras feitas no site próprio. Compras do Wix: busque por nome, e-mail ou número do pedido.</p>
     <p class="msg" id="mPainel" role="alert"></p>
     <div class="lista" id="lista" aria-live="polite"></div>
@@ -106,7 +106,7 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 60px}
   function entrou(nome) {
     $('fEntrar').hidden = true; $('painel').hidden = false; $('quem').hidden = false;
     if (nome) $('quemNome').textContent = nome;
-    resumo(); $('q').focus();
+    resumo(); buscar('');
   }
   function sair(msg) {
     sessao = ''; try { sessionStorage.removeItem('pt:s'); sessionStorage.removeItem('pt:n'); } catch (x) {}
@@ -142,7 +142,8 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 60px}
   $('q').addEventListener('input', function () {
     clearTimeout(timer);
     var q = $('q').value.trim();
-    if (q.replace(/\s/g, '').length < 3) { $('lista').innerHTML = ''; return; }
+    if (!q) { timer = setTimeout(function () { buscar(''); }, 200); return; }
+    if (q.replace(/\s/g, '').length < 3) return;
     timer = setTimeout(function () { buscar(q); }, 450);
   });
   function buscar(q) {
@@ -154,8 +155,8 @@ main{max-width:640px;margin:0 auto;padding:16px 16px 60px}
     }).catch(function () { $('mPainel').textContent = 'Sem conexão. Tente de novo.'; });
   }
   function desenhar() {
-    if (!itens.length) { $('lista').innerHTML = '<p class="vazio">Nenhuma compra paga encontrada.</p>'; return; }
-    $('lista').innerHTML = itens.map(function (x, i) {
+    if (!itens.length) { $('lista').innerHTML = '<p class="vazio">' + (ultima ? 'Nenhuma compra paga encontrada.' : 'Nenhuma compra paga ainda.') + '</p>'; return; }
+    $('lista').innerHTML = (ultima ? '' : '<p class="dica" style="margin:0 0 4px">' + itens.length + ' compradores, em ordem alfabética. Digite para filtrar.</p>') + itens.map(function (x, i) {
       var falta = x.credenciais - x.entregues, ok = falta <= 0;
       return '<article class="item' + (ok ? ' ok' : '') + '">' +
         '<div class="l1"><b>' + esc(x.nome) + '</b><span class="tag">' + esc(x.origem) + '</span></div>' +
