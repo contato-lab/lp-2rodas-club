@@ -1,0 +1,103 @@
+/* 2Rodas Club: aviso de cookies com bloqueio real.
+ * Nada de medição ou publicidade carrega antes do "Aceitar". Quem recusa não é rastreado.
+ * Para ligar o pixel e a tag, preencha os códigos abaixo: eles só carregam depois do aceite.
+ * A escolha fica guardada neste navegador por 180 dias e pode ser trocada pelo link "Preferências de cookies".
+ */
+(function () {
+  'use strict';
+  var CONFIG = {
+    pixelMeta: '',      // ex.: '1234567890' (deixe vazio enquanto a página não for divulgada)
+    googleAds: '',      // ex.: 'AW-1234567890'
+    validadeDias: 180,
+    chave: 'rc_consentimento_v1'
+  };
+
+  /* Google: modo de consentimento negado por padrão, antes de qualquer tag */
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+
+  function ler() {
+    try {
+      var v = JSON.parse(localStorage.getItem(CONFIG.chave) || 'null');
+      if (v && (v.escolha === 'aceito' || v.escolha === 'recusado') && Date.now() - v.quando < CONFIG.validadeDias * 864e5) return v.escolha;
+    } catch (x) {}
+    return null;
+  }
+  function gravar(escolha) {
+    try { localStorage.setItem(CONFIG.chave, JSON.stringify({ escolha: escolha, quando: Date.now() })); } catch (x) {}
+  }
+
+  var carregou = false;
+  function carregarRastreio() {
+    if (carregou) return; carregou = true;
+    window.gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+    if (CONFIG.googleAds) {
+      var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(CONFIG.googleAds);
+      document.head.appendChild(g);
+      window.gtag('js', new Date()); window.gtag('config', CONFIG.googleAds);
+    }
+    if (CONFIG.pixelMeta) {
+      /* código oficial do pixel da Meta, carregado só depois do aceite */
+      !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('consent', 'grant'); window.fbq('init', CONFIG.pixelMeta); window.fbq('track', 'PageView');
+    }
+    document.dispatchEvent(new CustomEvent('rc:consentimento', { detail: 'aceito' }));
+  }
+
+  var css = '' +
+    '#rcCookies{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;max-width:560px;margin:0 auto;' +
+    'background:#141414;color:#f4f2ee;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:18px 18px 16px;' +
+    'box-shadow:0 24px 60px -12px rgba(0,0,0,.8);font:400 14px/1.5 Montserrat,system-ui,sans-serif;transform:translateY(16px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}' +
+    '#rcCookies.on{transform:none;opacity:1}' +
+    '#rcCookies h2{margin:0 0 6px;font-size:15px;font-weight:800;letter-spacing:.01em}' +
+    '#rcCookies p{margin:0;color:#dad7d1}' +
+    '#rcCookies a{color:#ff4038;text-decoration:underline;text-underline-offset:3px}' +
+    '#rcCookies .rc-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}' +
+    '#rcCookies button{min-height:48px;border-radius:999px;font:800 13px/1 Montserrat,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;' +
+    'border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;touch-action:manipulation}' +
+    '#rcCookies button:hover{border-color:#fff}' +
+    '#rcCookies button:focus-visible,[data-cookies]:focus-visible{outline:2px solid #ff4038;outline-offset:3px}' +
+    '@media (prefers-reduced-motion:reduce){#rcCookies{transition:none}}';
+
+  function mostrar() {
+    var box = document.getElementById('rcCookies');
+    if (!box) {
+      var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+      box = document.createElement('section');
+      box.id = 'rcCookies'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Aviso de cookies');
+      box.innerHTML = '<h2>Cookies</h2>' +
+        '<p>Com a sua permissão, usamos cookies da Meta e do Google para medir as visitas e melhorar os nossos anúncios. ' +
+        'Sem a sua permissão, nada disso é carregado e a compra funciona normalmente. <a href="privacidade.html#cookies">Saiba mais</a>.</p>' +
+        '<div class="rc-b"><button type="button" data-rc="recusado">Recusar</button><button type="button" data-rc="aceito">Aceitar</button></div>';
+      document.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-rc]'); if (!b) return;
+        var escolha = b.getAttribute('data-rc');
+        var anterior = ler();
+        gravar(escolha); esconder();
+        if (escolha === 'aceito') carregarRastreio();
+        else if (anterior === 'aceito' || carregou) location.reload(); // tira o que já tinha carregado
+      });
+    }
+    box.hidden = false;
+    requestAnimationFrame(function () { box.classList.add('on'); });
+  }
+  function esconder() {
+    var box = document.getElementById('rcCookies'); if (!box) return;
+    box.classList.remove('on'); setTimeout(function () { box.hidden = true; }, 300);
+  }
+
+  window.rcCookies = { abrir: mostrar, escolha: ler };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-cookies]'); if (!a) return;
+    e.preventDefault(); mostrar();
+  });
+
+  function iniciar() {
+    var e = ler();
+    if (e === 'aceito') carregarRastreio();
+    else if (!e) mostrar();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
