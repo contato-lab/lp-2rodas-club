@@ -304,14 +304,28 @@ h1,h2,p{margin:0}
     };
     if (!/^https?:|^\.teste\//.test(API)) { aviso('Página de teste: o servidor ainda não foi ligado.'); return; }
     enviando = true; $('ir').setAttribute('aria-busy', 'true'); $('ir').textContent = 'Abrindo o pagamento';
+    // abre a aba do pagamento já no clique (senão o navegador bloqueia); esta aba vira a de confirmação
+    var aba = null;
+    try { aba = window.open('', '_blank'); if (aba) aba.document.write('<!doctype html><meta charset="utf-8"><title>Abrindo o pagamento</title><body style="margin:0;background:#0b0b0b;color:#f4f2ee;font:16px system-ui,sans-serif;display:grid;place-items:center;height:100vh">Abrindo o pagamento seguro do Pagar.me...</body>'); } catch (x) { aba = null; }
     try { if (window.fbq) fbq('track', 'InitiateCheckout', { value: total, currency: 'BRL', content_ids: itens.map(function (g) { return g.id; }), num_items: unid }); } catch (x) {}
     fetch(API + '?acao=criar', { method: 'POST', body: JSON.stringify(corpo) }) // texto simples: sem pré-voo de CORS
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (j && j.ok && j.url) { (window.top || window).location.href = j.url; return; }
+        if (j && j.ok && j.url) {
+          if (aba && !aba.closed && j.token) {
+            aba.location.href = j.url;
+            try { sessionStorage.setItem('rc_pagamento_' + j.codigo, j.url); } catch (x) {}
+            location.href = 'obrigado.html?c=' + encodeURIComponent(j.codigo) + '&t=' + encodeURIComponent(j.token) + '&aba=1';
+          } else {
+            if (aba && !aba.closed) aba.close();
+            (window.top || window).location.href = j.url;
+          }
+          return;
+        }
         throw new Error(j && j.erro || 'Não foi possível abrir o pagamento.');
       })
       .catch(function (err) {
+        if (aba && !aba.closed) aba.close();
         enviando = false; $('ir').removeAttribute('aria-busy'); $('ir').textContent = 'Ir para o pagamento';
         aviso(err && err.message && !/Failed to fetch|NetworkError|Load failed/.test(err.message) ? err.message : 'Sem conexão com o servidor. Confira a internet e tente de novo.');
       });

@@ -32,6 +32,7 @@ h1{margin-top:8px;font-size:clamp(24px,6vw,32px);line-height:1.15;font-weight:80
 .cod b{display:block;margin-top:6px;font-family:var(--f-mono);font-size:32px;letter-spacing:.06em}
 dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:18px 0 0;text-align:left;font-size:14px}
 dt{color:var(--dim)}dd{margin:0;font-weight:600;text-align:right}
+[hidden]{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:22px;padding:0 24px;border-radius:14px;background:var(--btn-grad);color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:14px;text-decoration:none}
 .fino{margin-top:18px;font-size:12.5px;color:var(--dim)}
 [hidden]{display:none!important}
@@ -48,6 +49,7 @@ dt{color:var(--dim)}dd{margin:0;font-weight:600;text-align:right}
       <p class="mono">Pedido <span id="c1"></span></p>
       <h1>Confirmando seu pagamento</h1>
       <p class="txt" id="tEsp">Isso leva alguns segundos. Não feche esta página.</p>
+      <a class="btn" id="reabrir" href="#" target="_blank" rel="noopener" hidden>Abrir o pagamento de novo</a>
     </div>
 
     <div id="pago" hidden>
@@ -93,6 +95,13 @@ dt{color:var(--dim)}dd{margin:0;font-weight:600;text-align:right}
   ['c1', 'c3'].forEach(function (id) { $(id).textContent = c; });
   if (!/^2R-[A-Z0-9]{6}$/.test(c) || !t) { mostra('erro'); return; }
 
+  var outraAba = qs.get('aba') === '1';
+  if (outraAba) {
+    $('tEsp').textContent = 'Finalize o pagamento na aba do Pagar.me que abrimos. Assim que o Pix ou o cartão for aprovado, esta página mostra a confirmação sozinha.';
+    var urlPg = null; try { urlPg = sessionStorage.getItem('rc_pagamento_' + c); } catch (x) {}
+    if (urlPg && /^https:\/\/[a-z0-9.-]*pagar\.me\//.test(urlPg)) { $('reabrir').href = urlPg; $('reabrir').hidden = false; }
+    document.querySelector('#esperando h1').textContent = 'Aguardando o pagamento';
+  }
   var tentativas = 0, inicio = Date.now();
   function consultar() {
     tentativas++;
@@ -107,7 +116,7 @@ dt{color:var(--dim)}dd{margin:0;font-weight:600;text-align:right}
           mostra('pago'); return;
         }
         if (j.situacao === 'expirado' && Date.now() - inicio > 20000) { mostra('expirado'); return; }
-        if (Date.now() - inicio > 90000) $('tEsp').textContent = 'Pagamento por Pix pode levar alguns minutos. Você pode fechar esta página: o e-mail com o ingresso chega assim que o pagamento for confirmado.';
+        if (!outraAba && Date.now() - inicio > 90000) $('tEsp').textContent = 'Pagamento por Pix pode levar alguns minutos. Você pode fechar esta página: o e-mail com o ingresso chega assim que o pagamento for confirmado.';
         setTimeout(consultar, tentativas < 10 ? 3000 : 8000);
       })
       .catch(function () { setTimeout(consultar, 8000); });
