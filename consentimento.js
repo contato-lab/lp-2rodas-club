@@ -1,7 +1,7 @@
 /* 2Rodas Club: aviso de cookies com bloqueio real.
- * Nada de medição ou publicidade carrega antes do "Aceitar". Quem recusa não é rastreado.
+ * Aviso só com "OK" (como a Eventim). Nada de medição ou publicidade carrega antes do OK.
  * Para ligar o pixel e a tag, preencha os códigos abaixo: eles só carregam depois do aceite.
- * A escolha fica guardada neste navegador por 180 dias e pode ser trocada pelo link "Preferências de cookies".
+ * A escolha fica guardada neste navegador por 180 dias.
  */
 (function () {
   'use strict';
@@ -53,10 +53,10 @@
     '#rcCookies h2{margin:0 0 6px;font-size:15px;font-weight:800;letter-spacing:.01em}' +
     '#rcCookies p{margin:0;color:#dad7d1}' +
     '#rcCookies a{color:#ff4038;text-decoration:underline;text-underline-offset:3px}' +
-    '#rcCookies .rc-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}' +
+    '#rcCookies .rc-b{display:grid;grid-template-columns:1fr;margin-top:14px}' +
     '#rcCookies button{min-height:48px;border-radius:999px;font:800 13px/1 Montserrat,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;' +
-    'border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;touch-action:manipulation}' +
-    '#rcCookies button:hover{border-color:#fff}' +
+    'border:0;background:linear-gradient(100deg,#c80707 0%,#e8201f 55%,#d40d0b 100%);color:#fff;touch-action:manipulation}' +
+    '#rcCookies button:hover{filter:brightness(1.08)}' +
     '#rcCookies button:focus-visible,[data-cookies]:focus-visible{outline:2px solid #ff4038;outline-offset:3px}' +
     '@media (prefers-reduced-motion:reduce){#rcCookies{transition:none}}';
 
@@ -68,8 +68,8 @@
       box.id = 'rcCookies'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Aviso de cookies');
       box.innerHTML = '<h2>A sua privacidade é importante para nós.</h2>' +
         '<p>Usamos cookies para medir as visitas e personalizar anúncios, com parceiros como Meta e Google. ' +
-        'Você pode mudar sua escolha quando quiser em Preferências de cookies. <a href="privacidade.html#cookies">Saiba mais</a>.</p>' +
-        '<div class="rc-b"><button type="button" data-rc="recusado">Recusar</button><button type="button" data-rc="aceito">Aceitar</button></div>';
+        'Ao clicar em OK, você concorda com o uso dessa tecnologia. <a href="privacidade.html#cookies">Saiba mais</a>.</p>' +
+        '<div class="rc-b"><button type="button" data-rc="aceito">OK</button></div>';
       document.body.appendChild(box);
       box.addEventListener('click', function (e) {
         var b = e.target.closest('[data-rc]'); if (!b) return;
