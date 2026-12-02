@@ -58,6 +58,19 @@ h1,h2,p{margin:0}
 .ing.off em::after{content:" · esgotado";font-size:11px;color:var(--acc-hi)}
 @media (max-width:519px){.ing{grid-template-columns:1fr auto;row-gap:10px}.ing>span{grid-column:1/-1}.ing em{font-size:15px}}
 .dica{margin-top:12px;font-size:12.5px;color:var(--dim)}
+.cam{grid-column:1/-1;display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.cam__t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.cam__t svg{flex:none;width:18px;height:18px;color:var(--acc-hi)}
+.cam__r{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:12.5px;color:var(--dim)}
+.cam__r strong{font-family:var(--f-mono);color:var(--text)}
+.cam__r i{font-style:normal;font-weight:600;color:var(--acc-hi)}
+.tms{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px}
+.tm{height:44px;padding:0;border-radius:10px;border:1.5px solid var(--line-2);background:var(--surface);font-family:var(--f-mono);font-weight:700;font-size:13.5px;cursor:pointer;touch-action:manipulation;transition:border-color .15s var(--ease),background .15s var(--ease)}
+.tm:hover{border-color:var(--acc-hi)}
+.tm[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:#fff}
+.tms.falta .tm{border-color:var(--acc)}
+@media (max-width:359px){.tms{grid-template-columns:repeat(3,1fr)}}
+.resumo .sub{font-size:12.5px;color:var(--dim)}
 .step{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
 .step button{width:44px;height:44px;background:var(--surface);border:0;font-size:22px;cursor:pointer;touch-action:manipulation}
 .step button:disabled{opacity:.35;cursor:not-allowed}
@@ -197,7 +210,7 @@ html,body{overflow-x:hidden;max-width:100%}
   var INGRESSOS = [
     { id: '2rodas', nome: 'Camarote 2Rodas Club', preco: 6920, max: 10, sub: 'O camarote da Revista Duas Rodas, próximo da reta principal' },
     { id: 'diogo', nome: 'Camarote Diogo Moreira', preco: 8900, max: 10, sub: 'O camarote oficial do piloto brasileiro' },
-    { id: 'arquibancada', nome: 'Arquibancada Diogo Moreira', preco: 2250, max: 10, sub: 'A arquibancada coberta da torcida do piloto brasileiro' },
+    { id: 'arquibancada', nome: 'Arquibancada Diogo Moreira', preco: 2250, max: 10, sub: 'A arquibancada coberta da torcida do piloto brasileiro', tam: ['PP', 'P', 'M', 'G', 'GG', '3G'] }, // tam: dá camiseta, um tamanho por ingresso
     { id: 'lounge', nome: 'Lounge 2Rodas Club', preco: 195000, max: 1, cred: 30, sub: 'Área exclusiva para 30 pessoas dentro do Camarote 2Rodas Club' }
   ];
   var ALIAS = { lounge2rodas: 'lounge', lounge: 'diogo' }; // mesmos links que a landing já usa
@@ -210,6 +223,24 @@ html,body{overflow-x:hidden;max-width:100%}
   if (!INGRESSOS.some(function (g) { return g.id === inicial; })) inicial = '2rodas';
   carrinho[inicial] = 1;
 
+  // camiseta: um tamanho por ingresso, na mesma ordem das unidades
+  var tamanhos = {}, faltaTam = false;
+  function tams(g) {
+    var n = carrinho[g.id] || 0, a = (tamanhos[g.id] || []).slice(0, n).map(function (t) { return g.tam.indexOf(t) >= 0 ? t : ''; });
+    while (a.length < n) a.push('');
+    return (tamanhos[g.id] = a);
+  }
+  var CAMISA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 3l4 2 4-2 5 4-3 3-2-1v11H8V9L6 10 3 7z"/></svg>';
+  function blocoCamiseta(g) {
+    var a = tams(g);
+    return '<div class="cam"><p class="cam__t">' + CAMISA + '<span>Camiseta oficial do fã-clube, uma por ingresso</span></p>' + a.map(function (t, i) {
+      var rot = a.length > 1 ? 'Camiseta ' + (i + 1) : 'Tamanho da camiseta';
+      return '<div><p class="cam__r"><span>' + rot + '</span>' + (t ? '<strong>' + t + '</strong>' : '<i>Escolha o tamanho</i>') + '</p>' +
+        '<div class="tms' + (!t && faltaTam ? ' falta' : '') + '" role="group" aria-label="' + rot + '">' + g.tam.map(function (op) {
+          return '<button type="button" class="tm" data-tm="' + g.id + '" data-i="' + i + '" data-v="' + op + '" aria-pressed="' + (t === op) + '" aria-label="' + rot + ': tamanho ' + op + '">' + op + '</button>';
+        }).join('') + '</div></div>';
+    }).join('') + '</div>';
+  }
   function limite(g) { var l = livres[g.id]; return Math.max(0, Math.min(g.max, l == null ? g.max : l)); }
   function escolhidos() { return INGRESSOS.filter(function (g) { return (carrinho[g.id] || 0) > 0; }); }
   function desenhar() {
@@ -220,14 +251,19 @@ html,body{overflow-x:hidden;max-width:100%}
         '<div class="step" role="group" aria-label="Quantidade de ' + g.nome + '">' +
         '<button type="button" data-id="' + g.id + '" data-d="-1" aria-label="Diminuir ' + g.nome + '"' + (q <= 0 ? ' disabled' : '') + '>−</button>' +
         '<output aria-live="polite">' + q + '</output>' +
-        '<button type="button" data-id="' + g.id + '" data-d="1" aria-label="Aumentar ' + g.nome + '"' + (q >= lim ? ' disabled' : '') + '>+</button></div></div>';
+        '<button type="button" data-id="' + g.id + '" data-d="1" aria-label="Aumentar ' + g.nome + '"' + (q >= lim ? ' disabled' : '') + '>+</button></div>' + (g.tam && q > 0 ? blocoCamiseta(g) : '') + '</div>';
     }).join('');
   }
   function resumo() {
     var itens = escolhidos(), total = 0, cred = 0, unid = 0;
     $('rItens').innerHTML = itens.length ? itens.map(function (g) {
       var q = carrinho[g.id]; total += g.preco * q; unid += q; cred += (g.cred || 1) * q;
-      return '<div class="linha"><span>' + q + 'x ' + g.nome + '</span><span>' + brl(g.preco * q) + '</span></div>';
+      var cam = '';
+      if (g.tam) {
+        var a = tams(g), ok = a.filter(Boolean);
+        cam = '<div class="linha sub"><span>' + (a.length > 1 ? 'Camisetas: ' : 'Camiseta: ') + (ok.length ? ok.join(', ') + (ok.length < a.length ? ' (falta ' + (a.length - ok.length) + ')' : '') : 'escolha o tamanho') + '</span></div>';
+      }
+      return '<div class="linha"><span>' + q + 'x ' + g.nome + '</span><span>' + brl(g.preco * q) + '</span></div>' + cam;
     }).join('') : '<div class="linha"><span>Nenhum ingresso escolhido</span></div>';
     var temLounge = itens.some(function (g) { return g.cred; });
     $('rCredL').hidden = !temLounge; $('rCred').textContent = temLounge ? cred : '';
@@ -238,6 +274,15 @@ html,body{overflow-x:hidden;max-width:100%}
   desenhar(); resumo();
 
   $('ings').addEventListener('click', function (e) {
+    var c = e.target.closest('button[data-tm]');
+    if (c) { // botão de tamanho da camiseta
+      var gid = c.getAttribute('data-tm'), gi = INGRESSOS.filter(function (x) { return x.id === gid; })[0];
+      tams(gi)[+c.getAttribute('data-i')] = c.getAttribute('data-v');
+      desenhar(); resumo(); aviso('');
+      var nc = $('ings').querySelector('button[data-tm="' + gid + '"][data-i="' + c.getAttribute('data-i') + '"][data-v="' + c.getAttribute('data-v') + '"]');
+      if (nc) nc.focus();
+      return;
+    }
     var b = e.target.closest('button[data-id]'); if (!b || b.disabled) return;
     var g = INGRESSOS.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
     carrinho[g.id] = Math.max(0, Math.min(limite(g), (carrinho[g.id] || 0) + (+b.getAttribute('data-d'))));
@@ -256,7 +301,11 @@ html,body{overflow-x:hidden;max-width:100%}
       ['nome', 'sobrenome', 'email', 'telefone', 'nascimento'].forEach(function (k) { if (j[k] && !$(k).value) $(k).value = j[k]; });
       if (j.itens && j.itens.length) {
         carrinho = {};
-        j.itens.forEach(function (it) { if (INGRESSOS.some(function (g) { return g.id === it.id; })) carrinho[it.id] = Math.max(1, +it.qtd || 1); });
+        j.itens.forEach(function (it) {
+          if (!INGRESSOS.some(function (g) { return g.id === it.id; })) return;
+          carrinho[it.id] = Math.max(1, +it.qtd || 1);
+          if (Array.isArray(it.tam)) tamanhos[it.id] = it.tam.map(String);
+        });
         desenhar(); resumo();
       }
       aviso('Seus dados já estão preenchidos. Digite o CPF e finalize a compra.');
@@ -341,6 +390,13 @@ html,body{overflow-x:hidden;max-width:100%}
     e.preventDefault();
     if (enviando) return;
     aviso('');
+    var semTam = escolhidos().filter(function (g) { return g.tam && tams(g).some(function (t) { return !t; }); })[0];
+    if (semTam) {
+      faltaTam = true; desenhar();
+      aviso('Escolha o tamanho da camiseta de cada ingresso da ' + semTam.nome + '.');
+      var alvo = $('ings').querySelector('.tms.falta .tm'); if (alvo) alvo.focus();
+      return;
+    }
     var erros = validar();
     if (erros.length) { $(erros[0]).focus(); aviso('Confira os campos destacados.'); return; }
     if (!$('aceite').checked) { $('aceite').focus(); aviso('Para seguir, marque que concorda com o uso dos dados para esta compra.'); return; }
@@ -348,7 +404,7 @@ html,body{overflow-x:hidden;max-width:100%}
     if (!itens.length) { aviso('Escolha pelo menos um ingresso.'); return; }
     var total = 0, unid = 0; itens.forEach(function (g) { total += g.preco * carrinho[g.id]; unid += carrinho[g.id]; });
     var corpo = {
-      itens: itens.map(function (g) { return { id: g.id, qtd: carrinho[g.id] }; }), nome: $('nome').value.trim(), sobrenome: $('sobrenome').value.trim(), email: $('email').value.trim(),
+      itens: itens.map(function (g) { return g.tam ? { id: g.id, qtd: carrinho[g.id], tam: tams(g) } : { id: g.id, qtd: carrinho[g.id] }; }), nome: $('nome').value.trim(), sobrenome: $('sobrenome').value.trim(), email: $('email').value.trim(),
       telefone: $('telefone').value, cpf: $('cpf').value, nascimento: $('nascimento').value,
       genero: (document.querySelector('[name=genero]:checked') || {}).value || '', aceite: true,
       cookies: (window.rcCookies && window.rcCookies.escolha()) || '', site: document.querySelector('[name=site]').value,
