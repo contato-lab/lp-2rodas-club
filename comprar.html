@@ -206,10 +206,11 @@ html,body{overflow-x:hidden;max-width:100%}
   'use strict';
   var API = 'https://script.google.com/macros/s/AKfycbwDkKteJVq8lTRBd9ZE1NkHeqhgDBiXNEQ-QjF9sa6pwPqRV-FLnkFruDkT4xvZNBx0/exec'; // endereço da CÓPIA separada do servidor (não é o script das vendas do Wix); preencher depois de implantar
   var qs = new URLSearchParams(location.search);
-  if (qs.get('api')) API = qs.get('api'); // só para teste local
+  var ehTesteLocal = /^(localhost|127\.0\.0\.1|::1)$/.test(location.hostname) || /\.(localhost|test)$/.test(location.hostname);
+  if (ehTesteLocal && qs.get('api')) API = qs.get('api'); // atalho só em localhost; ignorado no site publicado
   var INGRESSOS = [
     { id: '2rodas', nome: 'Camarote 2Rodas Club', preco: 6920, max: 10, sub: 'O camarote da Revista Duas Rodas, próximo da reta principal' },
-    { id: 'diogo', nome: 'Camarote Diogo Moreira', preco: 8900, max: 10, sub: 'O camarote oficial do piloto brasileiro' },
+    { id: 'diogo', nome: 'Camarote Diogo Moreira', preco: 8900, max: 10, sub: 'O camarote oficial do piloto brasileiro', tam: ['PP', 'P', 'M', 'G', 'GG', '3G'] },
     { id: 'arquibancada', nome: 'Arquibancada Diogo Moreira', preco: 2250, max: 10, sub: 'A arquibancada coberta da torcida do piloto brasileiro', tam: ['PP', 'P', 'M', 'G', 'GG', '3G'] }, // tam: dá camiseta, um tamanho por ingresso
     { id: 'lounge', nome: 'Lounge 2Rodas Club', preco: 195000, max: 1, cred: 30, sub: 'Área exclusiva para 30 pessoas dentro do Camarote 2Rodas Club' }
   ];
@@ -393,7 +394,7 @@ html,body{overflow-x:hidden;max-width:100%}
     var semTam = escolhidos().filter(function (g) { return g.tam && tams(g).some(function (t) { return !t; }); })[0];
     if (semTam) {
       faltaTam = true; desenhar();
-      aviso('Escolha o tamanho da camiseta de cada ingresso da ' + semTam.nome + '.');
+      aviso('Falta escolher o tamanho da camiseta: ' + semTam.nome + '.');
       var alvo = $('ings').querySelector('.tms.falta .tm'); if (alvo) alvo.focus();
       return;
     }

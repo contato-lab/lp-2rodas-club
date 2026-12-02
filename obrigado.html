@@ -92,7 +92,8 @@ html,body{overflow-x:hidden;max-width:100%}
   'use strict';
   var API = 'https://script.google.com/macros/s/AKfycbwDkKteJVq8lTRBd9ZE1NkHeqhgDBiXNEQ-QjF9sa6pwPqRV-FLnkFruDkT4xvZNBx0/exec'; // endereço da CÓPIA separada do servidor (não é o script das vendas do Wix); preencher depois de implantar
   var qs = new URLSearchParams(location.search);
-  if (qs.get('api')) API = qs.get('api'); // só para teste local
+  var ehTesteLocal = /^(localhost|127\.0\.0\.1|::1)$/.test(location.hostname) || /\.(localhost|test)$/.test(location.hostname);
+  if (ehTesteLocal && qs.get('api')) API = qs.get('api'); // atalho só em localhost; ignorado no site publicado
   var c = (qs.get('c') || '').toUpperCase(), t = qs.get('t') || '';
   var $ = function (id) { return document.getElementById(id); };
   var mostra = function (id) { ['esperando', 'pago', 'expirado', 'erro'].forEach(function (x) { $(x).hidden = x !== id; }); };
