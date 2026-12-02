@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2Rodas Club | Camarote no MotoGP Brasil 2027 em Goiânia</title>
 <meta name="description" content="Camarote da Revista Duas Rodas no MotoGP™ Brasil 2027. De 02 a 04 de abril, em Goiânia, com open bar, open food premium e vista exclusiva do autódromo.">
-<!-- Prévia para aprovação: fora do Google. Ao ir para o endereço definitivo, trocar por "index, follow, max-image-preview:large" e acrescentar link rel="canonical" -->
-<meta name="robots" content="noindex, nofollow">
-<!-- CÓPIA DE TESTE do sistema próprio (Pagar.me). A página oficial é index.html e continua vendendo pelo Wix. -->
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://www.2rodasclub.com/">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:type" content="website">
@@ -22,7 +21,9 @@
 <meta property="og:url" content="https://www.2rodasclub.com/">
 <meta property="og:image" content="https://www.2rodasclub.com/img/og-2rodas-club.jpg">
 <meta name="twitter:image" content="https://www.2rodasclub.com/img/og-2rodas-club.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000'/%3E%3Cpath d='M14 50 26 14h8L22 50zM30 50 42 14h8L38 50z' fill='%23e8201f'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preload" href="img/logo-2rodasclub-500.png" as="image" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -562,6 +563,38 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
 [
  {
   "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://www.2rodasclub.com/#organizacao",
+  "name": "2Rodas Club",
+  "url": "https://www.2rodasclub.com/",
+  "logo": "https://www.2rodasclub.com/img/icone-2rodasclub-512.png",
+  "description": "O 2Rodas Club é o camarote da Revista Duas Rodas no MotoGP™ Grande Prêmio do Brasil.",
+  "sameAs": [
+   "https://www.instagram.com/2rodasclub.br/"
+  ],
+  "contactPoint": {
+   "@type": "ContactPoint",
+   "contactType": "customer service",
+   "telephone": "+55-21-99091-3373",
+   "availableLanguage": "pt-BR"
+  },
+  "parentOrganization": {
+   "@type": "Organization",
+   "name": "Revista Duas Rodas"
+  }
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "2Rodas Club",
+  "url": "https://www.2rodasclub.com/",
+  "inLanguage": "pt-BR",
+  "publisher": {
+   "@id": "https://www.2rodasclub.com/#organizacao"
+  }
+ },
+ {
+  "@context": "https://schema.org",
   "@type": "SportsEvent",
   "name": "MotoGP™ Grande Prêmio do Brasil 2027 - 2Rodas Club",
   "description": "Camarote da Revista Duas Rodas no MotoGP™ Brasil 2027. De 02 a 04 de abril, em Goiânia, com open bar, open food premium e vista exclusiva do autódromo.",
@@ -588,26 +621,36 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
     "name": "2Rodas Club (2º lote)",
     "price": "6920.00",
     "priceCurrency": "BRL",
-    "url": "https://www.2rodasclub.com/#ingressos",
-    "validFrom": "2026-10-08T12:00:00-03:00"
+    "url": "https://www.2rodasclub.com/comprar.html?ingresso=2rodas",
+    "validFrom": "2026-10-08T12:00:00-03:00",
+    "availability": "https://schema.org/InStock"
    },
    {
     "@type": "Offer",
     "name": "Camarote Diogo Moreira (2º lote)",
     "price": "8900.00",
     "priceCurrency": "BRL",
-    "url": "https://www.2rodasclub.com/#ingressos",
-    "validFrom": "2026-10-08T12:00:00-03:00"
+    "url": "https://www.2rodasclub.com/comprar.html?ingresso=diogo",
+    "validFrom": "2026-10-08T12:00:00-03:00",
+    "availability": "https://schema.org/InStock"
    },
    {
     "@type": "Offer",
     "name": "Arquibancada Oficial Diogo Moreira (2º lote)",
     "price": "2250.00",
     "priceCurrency": "BRL",
-    "url": "https://www.2rodasclub.com/#ingressos",
-    "validFrom": "2026-10-08T12:00:00-03:00"
+    "url": "https://www.2rodasclub.com/comprar.html?ingresso=arquibancada",
+    "validFrom": "2026-10-08T12:00:00-03:00",
+    "availability": "https://schema.org/InStock"
    }
-  ]
+  ],
+  "url": "https://www.2rodasclub.com/",
+  "image": [
+   "https://www.2rodasclub.com/img/og-2rodas-club.jpg"
+  ],
+  "organizer": {
+   "@id": "https://www.2rodasclub.com/#organizacao"
+  }
  },
  {
   "@context": "https://schema.org",
@@ -626,7 +669,7 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
     "name": "O que está incluso no camarote?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "2Rodas Club: acesso ao camarote na reta principal, próximo à largada e aos boxes, com vista privilegiada da pista, Open Bar e Open Food premium, telões de transmissão e DJs nos intervalos, com bebidas alcoólicas a partir das 11h, além de acesso à Fanzone, transfer até o Autódromo e mais benefícios exclusivos. Camarote Diogo Moreira: além da estrutura premium e dos benefícios do 2Rodas Club, o Camarote Diogo Moreira oferece uma área exclusiva para apenas 100 pessoas, com varanda voltada para a pista, possibilidade de Meet & Greet com Diogo Moreira e camiseta oficial do fã-clube inclusa."
+     "text": "2Rodas Club: acesso ao camarote na reta principal, próximo à largada e aos boxes, com vista privilegiada da pista, Open Bar e Open Food premium, telões de transmissão e DJs nos intervalos, com bebidas alcoólicas a partir das 11h, além de acesso à Fanzone, transfer até o Autódromo e mais benefícios exclusivos.Camarote Diogo Moreira: além da estrutura premium e dos benefícios do 2Rodas Club, o Camarote Diogo Moreira oferece uma área exclusiva para apenas 100 pessoas, com varanda voltada para a pista, possibilidade de Meet & Greet com Diogo Moreira e camiseta oficial do fã-clube inclusa."
     }
    },
    {
@@ -651,6 +694,30 @@ html.js:not(.no-intro) .hero [data-intro]{opacity:0}
     "acceptedAnswer": {
      "@type": "Answer",
      "text": "Sim, e todos precisam de ingresso. Até 11 anos, a entrada é somente com pai, mãe ou responsável legal. De 12 a 17 anos, com pai, mãe, responsável legal ou outro maior de 18 anos, com a documentação exigida. Alguns setores podem ter restrição de idade, então vale conferir os termos do evento."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Como recebo o meu ingresso?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Assim que o pagamento é confirmado, você recebe um e-mail com o código do pedido. No evento, a equipe do 2Rodas Club confere esse código e entrega as credenciais. Se o e-mail não chegar, olhe também o spam ou fale com a gente."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Quais são as formas de pagamento?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Cartão de crédito ou Pix. O pagamento é feito no ambiente seguro do Pagar.me, e os dados do cartão não passam por este site."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Posso cancelar a compra?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Sim. Você pode desistir em até 7 dias corridos depois da compra e recebe de volta o valor total pago. Depois desse prazo não há reembolso, mas você pode passar o ingresso para outra pessoa, sem custo, até sexta-feira, 26 de março de 2027. Se o evento for cancelado, o valor é devolvido integralmente. Leia a política de cancelamento completa."
     }
    }
   ]

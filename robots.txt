@@ -1,0 +1,5 @@
+# 2Rodas Club: camarote da Revista Duas Rodas no MotoGP Brasil
+User-agent: *
+Allow: /
+
+Sitemap: https://www.2rodasclub.com/sitemap.xml
