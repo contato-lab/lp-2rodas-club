@@ -99,6 +99,10 @@ h1,h2,p{margin:0}
 .campo .erro{display:none;margin-top:6px;font-size:12.5px;color:var(--acc-hi)}
 .campo input[aria-invalid="true"] + .erro{display:block}
 .nota-campo{margin-top:6px;font-size:12px;line-height:1.45;color:var(--dim)}
+.rot{display:flex;align-items:center;gap:6px;margin-bottom:6px}.rot label{margin-bottom:0}
+.ajuda{position:relative;width:16px;height:16px;padding:0;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--dim);font:600 10px/1 var(--f-mono);cursor:pointer;opacity:.7;touch-action:manipulation}
+.ajuda::after{content:"";position:absolute;inset:-14px}
+.ajuda:hover,.ajuda[aria-expanded="true"]{opacity:1;color:var(--text);border-color:var(--dim)}
 .isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .campo input:-webkit-autofill,.campo input:-webkit-autofill:hover,.campo input:-webkit-autofill:focus{-webkit-text-fill-color:var(--text);caret-color:var(--text);-webkit-box-shadow:0 0 0 1000px var(--surface) inset;box-shadow:0 0 0 1000px var(--surface) inset;transition:background-color 9999s}
 .campo .opc{font-weight:400;color:var(--dim)}
@@ -172,7 +176,7 @@ html,body{overflow-x:hidden;max-width:100%}
       <div class="campos">
         <div class="campo"><label for="nome">Nome</label><input id="nome" name="nome" autocomplete="given-name" required maxlength="40"><p class="erro" id="nome-e">Preencha o nome.</p></div>
         <div class="campo"><label for="sobrenome">Sobrenome</label><input id="sobrenome" name="sobrenome" autocomplete="family-name" required maxlength="60"><p class="erro" id="sobrenome-e">Preencha o sobrenome.</p></div>
-        <div class="campo full"><label for="email">E-mail</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required maxlength="64"><p class="erro" id="email-e">Confira o e-mail. O ingresso chega nele.</p><p class="nota-campo">Se você sair antes de pagar, usamos este e-mail para lembrar do seu pedido. Dá pra parar com um clique.</p></div>
+        <div class="campo full"><div class="rot"><label for="email">E-mail</label><button class="ajuda" type="button" id="email-q" aria-expanded="false" aria-controls="email-info" aria-label="Para que usamos o e-mail">?</button></div><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required maxlength="64"><p class="erro" id="email-e">Confira o e-mail. O ingresso chega nele.</p><p class="nota-campo" id="email-info" hidden>O ingresso chega neste e-mail. Se a compra não for concluída, ele também recebe um lembrete com o pedido salvo.</p></div>
         <div class="campo"><label for="telefone">Celular com DDD</label><input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 98765-4321" required maxlength="16"><p class="erro" id="telefone-e">Confira o celular com DDD.</p></div>
         <div class="campo"><label for="cpf">CPF</label><input id="cpf" name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required maxlength="14"><p class="erro" id="cpf-e">Confira o CPF.</p></div>
         <div class="campo"><label for="nascimento">Data de nascimento</label><input id="nascimento" name="nascimento" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/aaaa" required maxlength="10"><p class="erro" id="nascimento-e">Confira a data de nascimento.</p></div>
@@ -333,6 +337,7 @@ html,body{overflow-x:hidden;max-width:100%}
     if (saindo && navigator.sendBeacon) { try { if (navigator.sendBeacon(API + '?acao=iniciado', txt)) return; } catch (x) {} }
     fetch(API + '?acao=iniciado', { method: 'POST', body: txt, keepalive: true }).catch(function () { iniUltimo = ''; });
   }
+  $('email-q').addEventListener('click', function () { var ab = this.getAttribute('aria-expanded') !== 'true'; this.setAttribute('aria-expanded', ab); $('email-info').hidden = !ab; });
   function iniAgendar() { clearTimeout(iniTimer); iniTimer = setTimeout(iniEnviar, 1500); }
   ['email', 'nome', 'sobrenome', 'telefone', 'nascimento'].forEach(function (k) { $(k).addEventListener('change', iniAgendar); });
   $('email').addEventListener('blur', iniAgendar);
