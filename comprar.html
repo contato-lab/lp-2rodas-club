@@ -98,6 +98,7 @@ h1,h2,p{margin:0}
 .campo input[aria-invalid="true"]{border-color:var(--acc)}
 .campo .erro{display:none;margin-top:6px;font-size:12.5px;color:var(--acc-hi)}
 .campo input[aria-invalid="true"] + .erro{display:block}
+.nota-campo{margin-top:6px;font-size:12px;line-height:1.45;color:var(--dim)}
 .isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .campo input:-webkit-autofill,.campo input:-webkit-autofill:hover,.campo input:-webkit-autofill:focus{-webkit-text-fill-color:var(--text);caret-color:var(--text);-webkit-box-shadow:0 0 0 1000px var(--surface) inset;box-shadow:0 0 0 1000px var(--surface) inset;transition:background-color 9999s}
 .campo .opc{font-weight:400;color:var(--dim)}
@@ -171,7 +172,7 @@ html,body{overflow-x:hidden;max-width:100%}
       <div class="campos">
         <div class="campo"><label for="nome">Nome</label><input id="nome" name="nome" autocomplete="given-name" required maxlength="40"><p class="erro" id="nome-e">Preencha o nome.</p></div>
         <div class="campo"><label for="sobrenome">Sobrenome</label><input id="sobrenome" name="sobrenome" autocomplete="family-name" required maxlength="60"><p class="erro" id="sobrenome-e">Preencha o sobrenome.</p></div>
-        <div class="campo full"><label for="email">E-mail</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required maxlength="64"><p class="erro" id="email-e">Confira o e-mail. O ingresso chega nele.</p></div>
+        <div class="campo full"><label for="email">E-mail</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required maxlength="64"><p class="erro" id="email-e">Confira o e-mail. O ingresso chega nele.</p><p class="nota-campo">Se você sair antes de pagar, usamos este e-mail para lembrar do seu pedido. Dá pra parar com um clique.</p></div>
         <div class="campo"><label for="telefone">Celular com DDD</label><input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 98765-4321" required maxlength="16"><p class="erro" id="telefone-e">Confira o celular com DDD.</p></div>
         <div class="campo"><label for="cpf">CPF</label><input id="cpf" name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required maxlength="14"><p class="erro" id="cpf-e">Confira o CPF.</p></div>
         <div class="campo"><label for="nascimento">Data de nascimento</label><input id="nascimento" name="nascimento" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/aaaa" required maxlength="10"><p class="erro" id="nascimento-e">Confira a data de nascimento.</p></div>
@@ -189,6 +190,7 @@ html,body{overflow-x:hidden;max-width:100%}
         <div>
           <p>Usamos nome, e-mail, celular, CPF, data de nascimento e gênero só para processar a compra, enviar a confirmação e entregar as credenciais no evento.</p>
           <p>O pagamento é feito no ambiente do Pagar.me. Os dados do cartão não passam por este site.</p>
+          <p>Se você sair antes de pagar, guardamos nome, e-mail, celular e os ingressos escolhidos para lembrar do seu pedido por e-mail. O CPF nunca é guardado antes do pagamento. Dá pra parar os lembretes pelo link do próprio e-mail.</p>
           <p>Seus dados não são vendidos nem compartilhados para outros fins.</p>
           <p><a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--acc-hi)">Ler a política de privacidade completa</a></p>
         </div>
@@ -306,6 +308,36 @@ html,body{overflow-x:hidden;max-width:100%}
     var nb = $('ings').querySelector('button[data-id="' + g.id + '"][data-d="' + b.getAttribute('data-d') + '"]');
     if (nb && !nb.disabled) nb.focus(); else { var o = $('ings').querySelector('button[data-id="' + g.id + '"]:not([disabled])'); if (o) o.focus(); }
   });
+
+  // carrinho iniciado: quando o e-mail fica válido, guarda nome, e-mail, celular, nascimento e o que a pessoa escolheu,
+  // para lembrar do pedido se ela sair antes de pagar (aviso embaixo do campo de e-mail). O CPF nunca vai.
+  var iniTimer = null, iniUltimo = '', iniEnvios = 0, iniAp = '';
+  try { iniAp = sessionStorage.getItem('rc_ap') || ''; if (!iniAp) { iniAp = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('rc_ap', iniAp); } } catch (x) {}
+  function iniDados() {
+    var email = $('email').value.trim(), nome = $('nome').value.trim(), itens = escolhidos();
+    if (!/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(email) || nome.length < 2 || !itens.length) return null;
+    return {
+      email: email, nome: nome, sobrenome: $('sobrenome').value.trim(), telefone: $('telefone').value, nascimento: $('nascimento').value,
+      itens: itens.map(function (g) { return g.tam ? { id: g.id, qtd: carrinho[g.id], tam: tams(g) } : { id: g.id, qtd: carrinho[g.id] }; }),
+      ap: iniAp, site: document.querySelector('[name=site]').value, origem: (window.rcOrigem && window.rcOrigem()) || {}
+    };
+  }
+  function iniEnviar(saindo) {
+    clearTimeout(iniTimer);
+    var d = iniDados();
+    if (!d || enviando || iniEnvios >= 15 || !/^https?:/.test(API)) return;
+    var chave = JSON.stringify([d.email, d.nome, d.sobrenome, d.telefone, d.nascimento, d.itens]);
+    if (chave === iniUltimo) return;
+    iniUltimo = chave; iniEnvios++;
+    var txt = JSON.stringify(d);
+    if (saindo && navigator.sendBeacon) { try { if (navigator.sendBeacon(API + '?acao=iniciado', txt)) return; } catch (x) {} }
+    fetch(API + '?acao=iniciado', { method: 'POST', body: txt, keepalive: true }).catch(function () { iniUltimo = ''; });
+  }
+  function iniAgendar() { clearTimeout(iniTimer); iniTimer = setTimeout(iniEnviar, 1500); }
+  ['email', 'nome', 'sobrenome', 'telefone', 'nascimento'].forEach(function (k) { $(k).addEventListener('change', iniAgendar); });
+  $('email').addEventListener('blur', iniAgendar);
+  $('ings').addEventListener('click', function () { if (iniUltimo) iniAgendar(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') iniEnviar(true); });
 
   // link do e-mail de recuperação: reabre a compra com os dados e os ingressos (o CPF a pessoa digita de novo)
   var retomar = (qs.get('retomar') || '').toUpperCase(), tRet = qs.get('t') || '';
