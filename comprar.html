@@ -310,7 +310,8 @@ html,body{overflow-x:hidden;max-width:100%}
   // link do e-mail de recuperação: reabre a compra com os dados e os ingressos (o CPF a pessoa digita de novo)
   var retomar = (qs.get('retomar') || '').toUpperCase(), tRet = qs.get('t') || '';
   if (/^2R-[A-Z0-9]{6}$/.test(retomar) && tRet) {
-    fetch(API + '?acao=retomar&cod=' + encodeURIComponent(retomar) + '&t=' + encodeURIComponent(tRet)).then(function (r) { return r.json(); }).then(function (j) {
+    var eRet = /^(e[1-8]|l[1-4]|reemb)$/.test(qs.get('e') || '') ? '&e=' + qs.get('e') : ''; // qual e-mail trouxe a pessoa
+    fetch(API + '?acao=retomar&cod=' + encodeURIComponent(retomar) + '&t=' + encodeURIComponent(tRet) + eRet).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) return;
       ['nome', 'sobrenome', 'email', 'telefone', 'nascimento'].forEach(function (k) { if (j[k] && !$(k).value) $(k).value = j[k]; });
       if (j.itens && j.itens.length) {
